@@ -17,4 +17,8 @@
 #define BOOT_DEVICE_MMC1	6
 #define BOOT_DEVICE_XIPWAIT	7
 #define BOOT_DEVICE_MMC2_2      0xff
+
+/* Symbols from linker script */
+extern char __malloc_start, __malloc_end;
+
 #endif
