@@ -89,8 +89,7 @@ struct sunxi_mmc_host {
 };
 
 /* support 4 mmc hosts */
-struct mmc mmc_dev[4];
-struct sunxi_mmc_host mmc_host[4];
+static struct sunxi_mmc_host mmc_host[4];
 
 static int mmc_resource_init(int sdc_no)
 {
@@ -595,31 +594,37 @@ out:
 	return error;
 }
 
+
+static const struct mmc_ops sunxi_mmc_ops = {
+	.send_cmd	= mmc_send_cmd,
+	.set_ios	= mmc_set_ios,
+	.init		= mmc_core_init,
+};
+
+static const struct mmc_config sunxi_mmc_cfg = {
+	.name		= "SUNXI SD/MMC",
+	.ops		= &sunxi_mmc_ops,
+	.host_caps	= MMC_MODE_4BIT | MMC_MODE_HS_52MHz | MMC_MODE_HS,
+	.voltages	= MMC_VDD_32_33 | MMC_VDD_33_34,
+	.f_min		= 400000,
+	.f_max		= 52000000,
+	.b_max		= CONFIG_SYS_MMC_MAX_BLK_COUNT,
+};
+
 int sunxi_mmc_init(int sdc_no)
 {
+	struct sunxi_mmc_host *host = &mmc_host[sdc_no];
 	struct mmc *mmc;
 
-	memset(&mmc_dev[sdc_no], 0, sizeof(struct mmc));
-	memset(&mmc_host[sdc_no], 0, sizeof(struct sunxi_mmc_host));
-	mmc = &mmc_dev[sdc_no];
-
-	sprintf(mmc->name, "SUNXI SD/MMC");
-	mmc->priv = &mmc_host[sdc_no];
-	mmc->send_cmd = mmc_send_cmd;
-	mmc->set_ios = mmc_set_ios;
-	mmc->init = mmc_core_init;
-
-	mmc->voltages = MMC_VDD_32_33 | MMC_VDD_33_34;
-	mmc->host_caps = MMC_MODE_4BIT;
-	mmc->host_caps |= MMC_MODE_HS_52MHz | MMC_MODE_HS;
-
-	mmc->f_min = 400000;
-	mmc->f_max = 52000000;
-
+	memset(host, 0, sizeof(struct sunxi_mmc_host));
 	mmc_resource_init(sdc_no);
 	mmc_clk_io_on(sdc_no);
 
-	mmc_register(mmc);
+	mmc = mmc_create(&sunxi_mmc_cfg, host);
+	if (!mmc) {
+		printf("mmc_create failed for slot %d\n", sdc_no);
+		return 1;
+	}
 
 	return 0;
 }
