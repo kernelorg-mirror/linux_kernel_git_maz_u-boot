@@ -913,6 +913,7 @@ config ARCH_PVMFW
 	select DM
 	select DM_SERIAL
 	select OF_CONTROL
+	select CMO_BY_VA_ONLY
 	imply CMD_DM
 	imply DM_RTC
 	imply RTC_PL031
