@@ -21,7 +21,7 @@ static struct mm_region qemu_arm64_mem_map[] = {
 		.virt = 0x00000000UL,
 		.phys = 0x00000000UL,
 		.size = 0x08000000UL,
-		.attrs = PTE_BLOCK_MEMTYPE(MT_NORMAL) |
+		.attrs = PTE_BLOCK_MEMTYPE(MT_DEVICE_GRE) |
 			 PTE_BLOCK_INNER_SHARE
 	}, {
 		/* Lowmem peripherals */
@@ -63,8 +63,15 @@ static struct mm_region qemu_arm64_mem_map[] = {
 struct mm_region *mem_map = qemu_arm64_mem_map;
 #endif
 
+int board_early_init_f(void)
+{
+	gd->flags |= GD_FLG_DISABLE_CONSOLE;
+	return 0;
+}
+
 int board_init(void)
 {
+	gd->flags &= ~GD_FLG_DISABLE_CONSOLE;
 	return 0;
 }
 
